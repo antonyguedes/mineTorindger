@@ -1,0 +1,19 @@
+{
+  "name": "minetorindger",
+  "version": "1.0.0",
+  "description": "DLT platform for auditing carbon emissions from Cat MineStar mining fleets",
+  "private": true,
+  "scripts": {
+    "fabric:up": "./network/scripts/start.sh",
+    "fabric:deploy": "./network/scripts/deploy_chaincode.sh",
+    "fabric:rebuild": "./network/scripts/start.sh && ./network/scripts/deploy_chaincode.sh",
+    "fabric:down": "./network/scripts/stop.sh",
+    "backend:build": "cd api && go build -o server",
+    "backend": "cd api && go build -o server && ./server",
+    "frontend": "cd www && PATH=\"$HOME/.npm-global/bin:$PATH\" ng serve --port 4200 --host 0.0.0.0",
+    "dev": "concurrently --names \"FABRIC,API,WWW\" --prefix-colors \"cyan,yellow,magenta\" \"npm run fabric:up\" \"npm run backend\" \"npm run frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

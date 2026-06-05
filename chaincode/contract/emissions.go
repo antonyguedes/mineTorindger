@@ -7,12 +7,12 @@ import (
 	"github.com/hyperledger/fabric-contract-api-go/contractapi"
 )
 
-// EmissionContract provides functions for managing an Emission
+// EmissionContract provê funções para gerenciar Emissões
 type EmissionContract struct {
 	contractapi.Contract
 }
 
-// EmissionRecord describes the basic details of what makes up an emission record
+// EmissionRecord descreve os detalhes básicos de um registro de emissão
 type EmissionRecord struct {
 	ID                 string  `json:"id"`
 	MachineID          string  `json:"machineId"`
@@ -22,20 +22,20 @@ type EmissionRecord struct {
 	CalculationMethod  string  `json:"calculationMethod"`
 }
 
-// DieselEmissionFactor is the constant used for conversion (kg CO2e per liter of diesel)
-// Source: Adaptado do GHG Protocol para fins de demonstração
+// DieselEmissionFactor é a constante usada para conversão (kg CO2e por litro de diesel)
+// Fonte: Adaptado do GHG Protocol para fins de demonstração
 const DieselEmissionFactor = 2.68
 
-// InitLedger adds a base set of records to the ledger (optional)
+// InitLedger adiciona um conjunto básico de registros ao ledger (opcional)
 func (s *EmissionContract) InitLedger(ctx contractapi.TransactionContextInterface) error {
 	fmt.Println("Ledger de Emissões mineTorindger inicializado com sucesso.")
 	return nil
 }
 
-// RecordConsumption receives raw consumption data, calculates emissions and saves to ledger
+// RecordConsumption recebe dados brutos de consumo, calcula emissões e salva no ledger
 func (s *EmissionContract) RecordConsumption(ctx contractapi.TransactionContextInterface, id string, machineId string, timestamp string, fuelLiters float64) error {
 	
-	// Check if already exists
+	// Verifica se já existe
 	exists, err := s.RecordExists(ctx, id)
 	if err != nil {
 		return err
@@ -44,7 +44,7 @@ func (s *EmissionContract) RecordConsumption(ctx contractapi.TransactionContextI
 		return fmt.Errorf("o registro %s já existe no ledger", id)
 	}
 
-	// Calculate Emissions based on GHG Protocol (simplified for diesel)
+	// Calcula Emissões baseado no GHG Protocol (simplificado para diesel)
 	co2e := fuelLiters * DieselEmissionFactor
 
 	record := EmissionRecord{
@@ -64,7 +64,7 @@ func (s *EmissionContract) RecordConsumption(ctx contractapi.TransactionContextI
 	return ctx.GetStub().PutState(id, recordJSON)
 }
 
-// ReadRecord returns the record stored in the world state with given id
+// ReadRecord retorna o registro armazenado no estado mundial com o id informado
 func (s *EmissionContract) ReadRecord(ctx contractapi.TransactionContextInterface, id string) (*EmissionRecord, error) {
 	recordJSON, err := ctx.GetStub().GetState(id)
 	if err != nil {
@@ -83,7 +83,7 @@ func (s *EmissionContract) ReadRecord(ctx contractapi.TransactionContextInterfac
 	return &record, nil
 }
 
-// RecordExists returns true when asset with given ID exists in world state
+// RecordExists retorna verdadeiro quando o ativo com o ID informado existe no estado mundial
 func (s *EmissionContract) RecordExists(ctx contractapi.TransactionContextInterface, id string) (bool, error) {
 	recordBytes, err := ctx.GetStub().GetState(id)
 	if err != nil {
@@ -93,10 +93,10 @@ func (s *EmissionContract) RecordExists(ctx contractapi.TransactionContextInterf
 	return recordBytes != nil, nil
 }
 
-// GetAllRecords returns all records found in world state
+// GetAllRecords retorna todos os registros encontrados no estado mundial
 func (s *EmissionContract) GetAllRecords(ctx contractapi.TransactionContextInterface) ([]*EmissionRecord, error) {
-	// range query with empty string for startKey and endKey does an
-	// open-ended query of all assets in the chaincode namespace.
+	// A consulta por intervalo com strings vazias para startKey e endKey realiza uma
+	// busca aberta em todos os ativos no namespace do chaincode.
 	resultsIterator, err := ctx.GetStub().GetStateByRange("", "")
 	if err != nil {
 		return nil, err

@@ -7,6 +7,7 @@ import (
 
 	"github.com/antonyguedes/mineTorindger/api/controllers"
 	"github.com/antonyguedes/mineTorindger/api/fabric"
+	"github.com/antonyguedes/mineTorindger/api/kafka"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
@@ -45,6 +46,9 @@ func main() {
 		emissions.GET("/", controllers.GetAllRecords)
 		emissions.GET("/:id", controllers.GetRecordByID)
 	}
+
+	// Start Kafka consumer in background
+	go kafka.StartConsumer()
 
 	log.Println("Starting REST API on port 8080...")
 	if err := r.Run(":8080"); err != nil {

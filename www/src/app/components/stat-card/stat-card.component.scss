@@ -1,0 +1,99 @@
+@use 'sass:color';
+
+$variants: (
+  'teal':   #00d4c8,
+  'amber':  #ffb300,
+  'lime':   #b5f533,
+  'purple': #7b2fff,
+  'danger': #ff2d55,
+);
+
+.stat-card {
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: default;
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+  }
+
+  .card-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .value-number {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .value-unit {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .card-glow {
+    position: absolute;
+    bottom: -30px;
+    right: -20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    filter: blur(30px);
+    pointer-events: none;
+    opacity: 0.25;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover .card-glow { opacity: 0.45; }
+
+  // Variant colors
+  @each $name, $color in $variants {
+    &.variant-#{$name} {
+      .value-number {
+        color: $color;
+        text-shadow: 0 0 20px rgba($color, 0.4);
+      }
+      .card-glow { background: $color; }
+      .card-icon { background: rgba($color, 0.1); }
+      &::before { background: linear-gradient(90deg, transparent, rgba($color, 0.4), transparent); }
+      &:hover {
+        border-color: rgba($color, 0.3);
+        box-shadow: 0 8px 32px rgba($color, 0.08);
+      }
+    }
+  }
+}

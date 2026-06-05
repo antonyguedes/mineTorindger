@@ -1,5 +1,9 @@
 # mineTorindger 🌍🚜
 
+<p align="center">
+  <img src="logo.svg" alt="mineTorindger Logo" width="150" height="150" />
+</p>
+
 Uma camada de confiança e auditoria ambiental baseada em DLT (Distributed Ledger Technology) para frotas pesadas de mineração, atuando como um complemento independente ao sistema **Cat MineStar**.
 
 ## 📖 O Problema
@@ -22,8 +26,8 @@ A rede calcula de forma **imutável e automática** as emissões de carbono util
 
 - **Smart Contracts (Chaincode):** Golang
 - **Blockchain / DLT:** Hyperledger Fabric v2.5 LTS (Rede Customizada Minimalista com consenso Raft e TLS)
-- **Backend / API (Em breve):** Golang + Fabric Gateway SDK
-- **Frontend / Dashboard (Em breve):** Angular 
+- **Backend / API:** Golang + Fabric Gateway SDK (com roteamento via Gin REST)
+- **Frontend / Dashboard:** Angular (com design system industrial estilo "diesel/petróleo", estatísticas de emissão em tempo real e visualização de transações no Ledger)
 
 ---
 
@@ -32,69 +36,53 @@ A rede calcula de forma **imutável e automática** as emissões de carbono util
 ### Pré-requisitos
 - **Docker** e **Docker Compose**
 - Binários do **Hyperledger Fabric v2.5** (salvos em `~/hyperledger/fabric-samples/bin` e expostos no `$PATH`)
-- **Go** (1.19 ou superior)
+- **Go** (1.25 ou superior)
+- **Node.js** (v20+ recomendado) e **npm**
 
-### 1. Clonando o repositório
+### 1. Clonando o repositório e instalando dependências
 ```bash
-git clone https://github.com/SEU-USUARIO/mineTorindger.git
+git clone https://github.com/antonyguedes/mineTorindger.git
 cd mineTorindger
+npm install
 ```
 
-### 2. Subindo a Infraestrutura da Rede (Fabric)
-A rede é composta por 1 Orderer e 1 Peer (`Org1`). 
-Para limpar o ambiente de testes anteriores e iniciar a rede com seus certificados TLS e blocos genesis:
+### 2. Inicializando a Rede Fabric e Chaincode
+Para inicializar o Orderer, Peer e instalar/comitar o smart contract de cálculo de emissões:
 ```bash
-./network/scripts/start.sh
+npm run fabric:rebuild
 ```
 
-### 3. Realizando o Deploy do Chaincode
-O Chaincode em Go (localizado na pasta `/chaincode`) empacota a lógica de cálculo de emissão de CO2. Para compilar, aprovar e instalar o contrato na rede:
+### 3. Rodando a API e o Frontend Angular
+Para inicializar o servidor backend Go (porta `8080`) e o painel frontend Angular (porta `4200`) em paralelo com logs agregados:
 ```bash
-./network/scripts/deploy_chaincode.sh
+npm run dev
 ```
 
-### 4. Testando o Smart Contract via CLI
-Se tudo ocorreu bem, você pode simular o consumo de um caminhão utilizando os binários do `peer` via terminal. 
-
-**Registrando 100.5 Litros consumidos pelo Caminhão TRUCK_01:**
-```bash
-export PATH=$HOME/hyperledger/fabric-samples/bin:$PATH
-export FABRIC_CFG_PATH="$PWD/network"
-export CORE_PEER_TLS_ENABLED=true
-export CORE_PEER_LOCALMSPID="Org1MSP"
-export CORE_PEER_TLS_ROOTCERT_FILE="$PWD/network/crypto-config/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt"
-export CORE_PEER_MSPCONFIGPATH="$PWD/network/crypto-config/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp"
-export CORE_PEER_ADDRESS="localhost:7051"
-ORDERER_CA="$PWD/network/crypto-config/ordererOrganizations/example.com/tlsca/tlsca.example.com-cert.pem"
-
-peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com --tls --cafile "$ORDERER_CA" -C mychannel -n minetorindger --peerAddresses localhost:7051 --tlsRootCertFiles "$CORE_PEER_TLS_ROOTCERT_FILE" -c '{"function":"RecordConsumption","Args":["REC_001", "TRUCK_01", "2023-10-27T10:00:00Z", "100.5"]}' --waitForEvent
-```
-
-**Consultando o Ledger para validar a conversão do GHG Protocol:**
-```bash
-peer chaincode query -C mychannel -n minetorindger -c '{"function":"GetAllRecords","Args":[]}'
-```
-*A resposta esperada conterá a emissão calculada imutável (269.34 kgCO2e).*
+Agora você pode acessar:
+- **Painel ESG (Frontend):** [http://localhost:4200](http://localhost:4200)
+- **API REST (Backend):** [http://localhost:8080/health](http://localhost:8080/health)
 
 ---
 
-## 🛑 Como Desligar a Rede
-Para parar os contêineres e manter o banco de dados/volumes (pause):
-```bash
-docker compose -f network/docker-compose.yaml down
-```
+## ⚙️ Comandos do Projeto (npm scripts)
 
-Para **destruir** a rede, limpar os certificados gerados e excluir todos os volumes do docker:
-```bash
-./network/scripts/stop.sh
-```
+A raiz do projeto inclui facilitadores de automação:
+- `npm run fabric:up` - Inicia os contêineres Docker da rede Fabric.
+- `npm run fabric:deploy` - Compila e realiza o deploy do chaincode no canal `mychannel`.
+- `npm run fabric:rebuild` - Limpa ambientes anteriores, inicializa a rede e instala o chaincode.
+- `npm run fabric:down` - Desliga a rede e remove todos os volumes e certificados locais de testes.
+- `npm run backend` - Compila e inicia o servidor Go REST.
+- `npm run frontend` - Inicia o servidor de desenvolvimento do Angular.
 
 ---
 
-## 🔮 Próximos Passos (Roadmap)
+## 🔮 Roadmap do Projeto
 
-A arquitetura base de Blockchain já está consolidada. O desenvolvimento continuará com:
+A infraestrutura básica da plataforma de auditoria foi totalmente concluída. Os próximos passos para produção envolvem:
 
-- [ ] **Desenvolvimento da REST API em Go (Gin/Fiber):** Criar os endpoints HTTP para interagir com o Hyperledger Fabric via Gateway SDK, facilitando a ingestão de dados que virá do Cat MineStar.
-- [ ] **Integração Frontend em Angular:** Construção de um painel de administração (Dashboard) ESG com gráficos de emissão, histórico imutável por equipamento e logs de auditoria visual.
-- [ ] **Módulo de Ingestão de Dados (Mock):** Script em Go/Python para simular chamadas de Webhooks disparadas pelo MineStar enviando a telemetria do combustível em tempo real.
+- [x] **Desenvolvimento da REST API em Go (Gin):** Implementado e conectado via Fabric Gateway SDK.
+- [x] **Integração Frontend em Angular:** Dashboard ESG com contagem de equipamentos, volume de emissões totais acumuladas e ledger visual.
+- [x] **Agrupamento de Inicialização:** Centralização de scripts facilitadores no NPM.
+- [ ] **Módulo de Ingestão de Dados Realistas:** Script em Python ou Go simulando o fluxo de envio contínuo de dados via webhooks do Cat MineStar.
+- [ ] **Segurança e RBAC:** Autenticação OIDC/OAuth2 para restringir acesso de auditoria e cadastro de novos consumos.
+- [ ] **Distribuição em Produção:** Implantação da infraestrutura em múltiplos hosts usando Kubernetes (K8s).

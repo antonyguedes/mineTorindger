@@ -1,0 +1,11 @@
+<div class="stat-card card" [ngClass]="'variant-' + variant">
+  <div class="card-top">
+    <span class="card-label">{{ label }}</span>
+  </div>
+  <div class="card-value">
+    <span class="value-number mono animate-count">{{ value }}</span>
+    <span class="value-unit" *ngIf="unit">{{ unit }}</span>
+  </div>
+  <div class="card-sub" *ngIf="sub">{{ sub }}</div>
+  <div class="card-glow"></div>
+</div>

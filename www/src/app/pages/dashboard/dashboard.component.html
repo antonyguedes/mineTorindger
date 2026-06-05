@@ -1,0 +1,88 @@
+<div class="dashboard">
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Carbon Audit <span class="text-glow-teal">Dashboard</span></h1>
+      <p class="page-sub">Registros imutáveis via Hyperledger Fabric · Canal <span class="mono" style="color: var(--irid-teal)">mychannel</span></p>
+    </div>
+    <div class="topbar-right">
+      <div class="last-updated" *ngIf="lastUpdated">
+        <span class="pulse-dot"></span>
+        <span class="mono" style="font-size:11px;color:var(--text-muted)">Atualizado às {{ lastUpdated }}</span>
+      </div>
+      <button class="btn-refresh" (click)="loadRecords()" [disabled]="loading">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+          <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+        </svg>
+        Atualizar
+      </button>
+    </div>
+  </header>
+
+  <!-- Stat cards -->
+  <section class="stats-grid">
+    <app-stat-card
+      label="Total Emissões CO₂e"
+      [value]="loading ? '—' : totalCO2"
+      unit="kg"
+      [sub]="records.length + ' transações no ledger'"
+      variant="danger">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Combustível Total"
+      [value]="loading ? '—' : totalFuel"
+      unit="L"
+      sub="Diesel consumido auditado"
+      variant="amber">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Equipamentos Únicos"
+      [value]="loading ? '—' : uniqueMachines.toString()"
+      sub="Frota monitorada"
+      variant="purple">
+    </app-stat-card>
+
+    <app-stat-card
+      label="Maior Emissor"
+      [value]="loading ? '—' : highestEmitter"
+      sub="Equipamento com mais CO₂e"
+      variant="teal">
+    </app-stat-card>
+  </section>
+
+  <!-- Main grid: table + form -->
+  <section class="main-grid">
+    <div class="table-col">
+      <app-emissions-table [records]="records" [loading]="loading"></app-emissions-table>
+    </div>
+
+    <aside class="form-col">
+      <app-record-form (recorded)="loadRecords()"></app-record-form>
+
+      <!-- GHG Protocol Info Card -->
+      <div class="info-card card">
+        <div class="info-title">GHG Protocol</div>
+        <div class="info-rows">
+          <div class="info-row">
+            <span class="info-key">Fator Diesel</span>
+            <span class="info-val mono text-glow-amber">2.68 kgCO₂e/L</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Escopo</span>
+            <span class="info-val mono">Escopo 1</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Padrão</span>
+            <span class="info-val mono">IPCC AR5</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Registro</span>
+            <span class="info-val mono text-glow-teal">Imutável DLT</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+</div>

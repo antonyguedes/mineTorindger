@@ -1,1 +1,27 @@
+# Binários e pacotes do Go
+bin/
+api/server
 vendor/
+
+# Dependências do Node/Angular e saída de build
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Artefatos temporários do Hyperledger Fabric
+network/crypto-config/
+network/channel-artifacts/
+network/mychannel.block
+
+# Arquivos de sistema/IDE e ferramentas
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.placeholder
+.agents/
+.agents

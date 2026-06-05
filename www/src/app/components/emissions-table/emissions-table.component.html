@@ -1,0 +1,58 @@
+<div class="table-wrapper card">
+  <div class="table-header">
+    <div class="table-title">
+      <h3>Ledger de Emissões</h3>
+      <span class="badge badge-live">
+        <span class="pulse-dot"></span>
+        Imutável · DLT
+      </span>
+    </div>
+    <span class="record-count mono">{{ records.length }} registros</span>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-rows">
+    <div class="skeleton" style="height: 44px; margin-bottom: 4px;" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && records.length === 0" class="empty-state">
+    <div class="empty-icon">⛽</div>
+    <p>Nenhuma emissão registrada no ledger ainda.</p>
+    <span class="mono" style="font-size: 11px; color: var(--text-muted)">Use o formulário para inserir o primeiro registro.</span>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading && records.length > 0" class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID Registro</th>
+          <th>Equipamento</th>
+          <th>Timestamp</th>
+          <th>Combustível (L)</th>
+          <th>CO₂e (kg)</th>
+          <th>Nível</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of records" class="table-row">
+          <td><span class="mono id-cell">{{ r.id }}</span></td>
+          <td>
+            <span class="machine-badge mono">{{ r.machineId }}</span>
+          </td>
+          <td class="timestamp-cell">{{ formatDate(r.timestamp) }}</td>
+          <td class="mono fuel-cell">{{ r.fuelConsumedLiters | number:'1.1-1' }}</td>
+          <td class="co2-cell mono" [ngClass]="'co2-' + getCO2Level(r.co2eEmissions)">
+            {{ r.co2eEmissions | number:'1.2-2' }}
+          </td>
+          <td>
+            <span class="level-badge" [ngClass]="'level-' + getCO2Level(r.co2eEmissions)">
+              {{ getCO2Level(r.co2eEmissions) | uppercase }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,251 @@
+// ============================================================
+// mineTorindger – Global Design System
+// Aesthetic: Industrial Diesel / Petroleum / CO2
+// ============================================================
+
+// --- Google Fonts ---
+// Orbitron: futuristic, industrial tech
+// Share Tech Mono: monospaced for live data values
+// Inter: clean body text
+
+// --- Color Palette ---
+// The palette is inspired by:
+//   • Crude oil (deep blacks, blue-blacks)
+//   • Diesel slick iridescence (purple-violet-teal shimmers)
+//   • CO2 gas (muted greens, toxic lime)
+//   • Heavy machinery warning (amber, hazard orange)
+//   • Exhaust smoke (layered grays)
+
+:root {
+  // Base
+  --bg-void:        #030507;
+  --bg-deep:        #060b10;
+  --bg-surface:     #0a1018;
+  --bg-card:        #0d1520;
+  --bg-card-hover:  #111d2c;
+  --bg-elevated:    #16243a;
+
+  // Diesel iridescence shimmer
+  --irid-purple:    #7b2fff;
+  --irid-violet:    #5b2dd9;
+  --irid-blue:      #1a6bff;
+  --irid-teal:      #00d4c8;
+  --irid-green:     #39ff8f;
+
+  // CO2 / toxic
+  --co2-lime:       #b5f533;
+  --co2-green:      #4cde6e;
+  --co2-toxic:      #7fff00;
+
+  // Hazard / Warning
+  --hazard-amber:   #ffb300;
+  --hazard-orange:  #ff6a00;
+  --hazard-red:     #ff2d55;
+
+  // Exhaust smoke spectrum
+  --smoke-900:      #1c2230;
+  --smoke-700:      #2d3a4f;
+  --smoke-500:      #4a5a72;
+  --smoke-300:      #7a8fa8;
+  --smoke-100:      #b0c4d8;
+
+  // Text
+  --text-primary:   #e8f0fe;
+  --text-secondary: #8ba4c2;
+  --text-muted:     #4a5a72;
+  --text-accent:    var(--irid-teal);
+
+  // Borders / dividers
+  --border-glow:    rgba(0, 212, 200, 0.15);
+  --border-subtle:  rgba(255, 255, 255, 0.05);
+
+  // Gradients
+  --grad-oil:       linear-gradient(135deg, #030507 0%, #060b18 50%, #0a0520 100%);
+  --grad-shimmer:   linear-gradient(135deg, var(--irid-purple) 0%, var(--irid-teal) 50%, var(--co2-lime) 100%);
+  --grad-card:      linear-gradient(145deg, #0d1520 0%, #111d2c 100%);
+  --grad-hazard:    linear-gradient(135deg, var(--hazard-orange) 0%, var(--hazard-amber) 100%);
+  --grad-co2:       linear-gradient(135deg, var(--co2-lime) 0%, var(--irid-teal) 100%);
+  --grad-danger:    linear-gradient(135deg, var(--hazard-red) 0%, var(--hazard-orange) 100%);
+
+  // Fonts
+  --font-display:   'Orbitron', sans-serif;
+  --font-mono:      'Share Tech Mono', monospace;
+  --font-body:      'Inter', sans-serif;
+}
+
+// --- Reset & Base ---
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Scrollbar
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb {
+  background: var(--smoke-700);
+  border-radius: 3px;
+  &:hover { background: var(--irid-teal); }
+}
+
+// Noise texture overlay
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+// Oil slick animated background glow
+body::after {
+  content: '';
+  position: fixed;
+  top: -30%;
+  left: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(ellipse, rgba(123, 47, 255, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  animation: oilDrift 20s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+@keyframes oilDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(5vw, 10vh) scale(1.1); }
+  100% { transform: translate(-5vw, 5vh) scale(0.95); }
+}
+
+// --- Typography ---
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mono { font-family: var(--font-mono); }
+
+// --- Utility: Glow Text ---
+.text-glow-teal {
+  color: var(--irid-teal);
+  text-shadow: 0 0 20px rgba(0, 212, 200, 0.6), 0 0 40px rgba(0, 212, 200, 0.2);
+}
+.text-glow-amber {
+  color: var(--hazard-amber);
+  text-shadow: 0 0 20px rgba(255, 179, 0, 0.6), 0 0 40px rgba(255, 179, 0, 0.2);
+}
+.text-glow-lime {
+  color: var(--co2-lime);
+  text-shadow: 0 0 20px rgba(181, 245, 51, 0.5), 0 0 40px rgba(181, 245, 51, 0.15);
+}
+
+// --- Cards ---
+.card {
+  background: var(--grad-card);
+  border: 1px solid var(--border-glow);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--irid-teal), transparent);
+    opacity: 0.6;
+  }
+
+  &:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(0, 212, 200, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 212, 200, 0.08), 0 0 1px rgba(0, 212, 200, 0.3);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+  }
+}
+
+// --- Badges ---
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.badge-live {
+  background: rgba(76, 222, 110, 0.12);
+  border: 1px solid rgba(76, 222, 110, 0.3);
+  color: var(--co2-green);
+}
+.badge-warn {
+  background: rgba(255, 179, 0, 0.12);
+  border: 1px solid rgba(255, 179, 0, 0.3);
+  color: var(--hazard-amber);
+}
+.badge-critical {
+  background: rgba(255, 45, 85, 0.12);
+  border: 1px solid rgba(255, 45, 85, 0.3);
+  color: var(--hazard-red);
+}
+
+// --- Pulse dot ---
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--co2-green);
+  box-shadow: 0 0 0 0 rgba(76, 222, 110, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(76, 222, 110, 0.5); }
+  70%  { box-shadow: 0 0 0 8px rgba(76, 222, 110, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(76, 222, 110, 0); }
+}
+
+// Shimmer animation for loading states
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--smoke-900) 25%, var(--smoke-700) 50%, var(--smoke-900) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+// Counter number animation
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-count { animation: countUp 0.6s ease-out forwards; }
+
+// Scan line effect
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
